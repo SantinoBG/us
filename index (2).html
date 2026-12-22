@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nuestra Historia</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Fuentes elegantes: Playfair Display (títulos) + Inter (textos) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+
+  <!-- Tone.js para música ambiental suave generada sin archivos externos -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            wine: {
+              950: '#120814',
+              900: '#1f0e21',
+              800: '#2e1430',
+              700: '#451d42',
+            },
+            blush: '#f7a8c4',
+            gold: '#e8c488',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Fondo degradado cálido y oscuro */
+    body {
+      background:
+        radial-gradient(circle at 15% 10%, rgba(232, 196, 136, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(247, 168, 196, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 85%, rgba(120, 42, 92, 0.28), transparent 45%),
+        linear-gradient(160deg, #120814 0%, #1f0e21 48%, #160a18 100%);
+      background-attachment: fixed;
+      color: #fdf6f9;
+      overflow-x: hidden;
+    }
+
+    /* Efecto Glassmorphism reutilizable */
+    .glass {
+      background: rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .glass-gold {
+      background: linear-gradient(145deg, rgba(232, 196, 136, 0.12), rgba(247, 168, 196, 0.06));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(232, 196, 136, 0.28);
+    }
+
+    /* Partículas / corazones flotantes sutiles */
+    .floating-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .particle {
+      position: absolute;
+      bottom: -30px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+      will-change: transform, opacity;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.45;
+      }
+      85% {
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(-110vh) translateX(22px) rotate(18deg) scale(1.1);
+        opacity: 0;
+      }
+    }
+
+    /* Animación de la carta / sobre interactivo */
+    .envelope-wrapper {
+      perspective: 1000px;
+    }
+
+    .envelope-flap {
+      transform-origin: top center;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 20;
+    }
+
+    .envelope-open .envelope-flap {
+      transform: rotateX(175deg);
+      z-index: 1;
+    }
+
+    .letter-paper {
+      transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+      transform: translateY(18px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      max-height: 0;
+      overflow: hidden;
+    }
+
+    .envelope-open .letter-paper {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+      max-height: 1200px;
+      margin-top: 1.25rem;
+    }
+
+    /* Tarjeta 3D Flip para "Razones por las que te amo" */
+    .flip-scene {
+      perspective: 1000px;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 170px;
+      transform-style: preserve-3d;
+      transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .flip-card.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 1.5rem;
+    }
+
+    .flip-back {
+      transform: rotateY(180deg);
+    }
+
+    /* Estilo Polaroid moderno */
+    .polaroid {
+      background: linear-gradient(180deg, rgba(255, 250, 252, 0.96) 0%, rgba(246, 237, 241, 0.96) 100%);
+      color: #261426;
+      border-radius: 1rem;
+      box-shadow: 0 20px 38px rgba(0, 0, 0, 0.42);
+      transition: transform 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    .polaroid:hover {
+      transform: translateY(-4px) rotate(0deg) !important;
+      box-shadow: 0 26px 46px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Barras del visualizador de música */
+    .eq-bar {
+      width: 3px;
+      height: 10px;
+      border-radius: 999px;
+      background: #e8c488;
+      transform-origin: bottom;
+    }
+
+    .playing .eq-bar:nth-child(1) { animation: eq 0.9s infinite ease-in-out; }
+    .playing .eq-bar:nth-child(2) { animation: eq 0.65s infinite ease-in-out 0.15s; }
+    .playing .eq-bar:nth-child(3) { animation: eq 0.8s infinite ease-in-out 0.3s; }
+
+    @keyframes eq {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1.25); }
+    }
+
+    /* Ocultar scrollbar horizontal en galería si aplica */
+    html {
+      scroll-behavior: smooth;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush/30 selection:text-white">
+
+  <!-- Capa de partículas y corazones flotantes -->
+  <div id="floatingLayer" class="floating-layer" aria-hidden="true"></div>
+
+  <!-- Contenedor principal mobile-first -->
+  <div class="relative z-10 max-w-md mx-auto px-5 pb-20">
+
+    <!-- Barra superior discreta -->
+    <header class="pt-6 pb-4 flex items-center justify-between">
+      <div class="flex items-center gap-2 text-xs tracking-[0.2em] uppercase text-gold/90">
+        <span class="inline-block w-1.5 h-1.5 rounded-full bg-gold"></span>
+        <span id="navCouple">C &amp; M</span>
+      </div>
+      <button
+        id="openConfigBtn"
+        type="button"
+        class="text-xs px-3 py-1.5 rounded-full glass text-blush/90 hover:text-white transition flex items-center gap-1.5"
+        aria-label="Personalizar"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span>Personalizar</span>
+      </button>
+    </header>
+
+    <!-- 1. PORTADA / HERO -->
+    <section class="pt-6 pb-10 text-center">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-gold text-[11px] uppercase tracking-[0.2em] text-gold mb-6">
+        <span>Nuestro Rincón</span>
+        <span>•</span>
+        <span id="heroSince">Desde 2023</span>
+      </div>
+
+      <h1 id="heroTitle" class="font-serif text-4xl sm:text-5xl font-semibold leading-tight text-white mb-4">
+        Nuestra Historia
+      </h1>
+
+      <p id="heroSubtitle" class="text-sm sm:text-base text-white/75 leading-relaxed max-w-xs mx-auto mb-8">
+        Un pequeño lugar guardado solo para nosotros, con los momentos que nos trajeron hasta acá.
+      </p>
+
+      <!-- Reproductor visual elegante de música ambiental -->
+      <button
+        id="musicBtn"
+        type="button"
+        class="mx-auto inline-flex items-center gap-3.5 px-5 py-3 rounded-full glass hover:bg-white/10 active:scale-[0.98] transition border border-gold/30"
+      >
+        <span id="musicIcon" class="w-9 h-9 rounded-full bg-gradient-to-br from-blush to-gold text-wine-950 flex items-center justify-center shadow-lg">
+          <svg id="playSvg" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="pauseSvg" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6 5h4v14H6zm8 0h4v14h-4z"/>
+          </svg>
+        </span>
+
+        <div class="text-left pr-1">
+          <p class="text-xs font-medium text-white leading-tight" id="musicTitle">Melodía suave</p>
+          <p class="text-[11px] text-white/60 leading-tight" id="musicStatus">Tocar para reproducir</p>
+        </div>
+
+        <div id="eq" class="flex items-end gap-[3px] h-4 pl-1 opacity-60">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </div>
+      </button>
+
+      <!-- Indicador sutil de scroll -->
+      <div class="mt-10 flex flex-col items-center gap-2 text-white/40">
+        <span class="text-[10px] uppercase tracking-[0.22em]">Deslizá</span>
+        <div class="w-px h-7 bg-gradient-to-b from-gold/60 to-transparent"></div>
+      </div>
+    </section>
+
+    <!-- 2. CONTADOR EN TIEMPO REAL -->
+    <section class="mb-12">
+      <div class="glass rounded-3xl p-6 text-center">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-blush mb-1">Tiempo juntos</p>
+        <h2 class="font-serif text-2xl text-white mb-5">Cada segundo cuenta</h2>
+
+        <div class="grid grid-cols-3 gap-3 mb-3">
+          <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-2">
+            <div id="cYears" class="font-serif text-2xl font-semibold text-gold">0</div>
+            <div class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Años</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-2">
+            <div id="cMonths" class="font-serif text-2xl font-semibold text-gold">0</div>
+            <div class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Meses</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 py-3 px-2">
+            <div id="cDays" class="font-serif text-2xl font-semibold text-gold">0</div>
+            <div class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Días</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-2">
+            <div id="cHours" class="font-serif text-xl font-medium text-white">00</div>
+            <div class="text-[10px] uppercase tracking-widest text-white/50 mt-0.5">Horas</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-2">
+            <div id="cMinutes" class="font-serif text-xl font-medium text-white">00</div>
+            <div class="text-[10px] uppercase tracking-widest text-white/50 mt-0.5">Min</div>
+          </div>
+          <div class="rounded-2xl bg-white/5 border border-white/10 py-2.5 px-2">
+            <div id="cSeconds" class="font-serif text-xl font-medium text-blush">00</div>
+            <div class="text-[10px] uppercase tracking-widest text-white/50 mt-0.5">Seg</div>
+          </div>
+        </div>
+
+        <p id="startDateLabel" class="text-xs text-white/50 mt-4 italic"></p>
+      </div>
+    </section>
+
+    <!-- 3. LÍNEA DE TIEMPO / RECUERDOS (Polaroid) -->
+    <section class="mb-14">
+      <div class="text-center mb-8">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold mb-1">Nuestros capítulos</p>
+        <h2 class="font-serif text-3xl text-white">Línea de Tiempo</h2>
+      </div>
+
+      <div id="timelineContainer" class="space-y-8">
+        <!-- Se genera dinámicamente desde CONFIG.recuerdos -->
+      </div>
+    </section>
+
+    <!-- 4. CARTA INTERACTIVA (Sobre) -->
+    <section class="mb-14">
+      <div class="text-center mb-6">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-blush mb-1">Para vos</p>
+        <h2 class="font-serif text-3xl text-white">Una carta guardada</h2>
+      </div>
+
+      <div id="envelopeBox" class="envelope-wrapper">
+        <!-- Frente del sobre -->
+        <button
+          id="toggleLetterBtn"
+          type="button"
+          class="w-full text-left relative rounded-3xl overflow-hidden glass-gold p-6 sm:p-7 active:scale-[0.99] transition focus:outline-none"
+        >
+          <!-- Solapa triangular decorativa -->
+          <div class="envelope-flap absolute top-0 left-0 right-0 h-20 bg-gradient-to-b from-gold/25 to-transparent pointer-events-none"></div>
+
+          <div class="relative z-10 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <!-- Sello de lacre -->
+              <div class="w-14 h-14 rounded-full bg-gradient-to-br from-rose-400 via-blush to-gold text-wine-950 flex items-center justify-center shadow-lg shrink-0 font-serif text-xl font-bold">
+                ♥
+              </div>
+              <div>
+                <p id="envelopeLabel" class="font-serif text-xl text-white">Tocar para abrir</p>
+                <p class="text-xs text-white/65 mt-0.5">Escribí unas palabras solo para vos</p>
+              </div>
+            </div>
+            <span id="envelopeChevron" class="text-gold text-lg transition-transform duration-300">↓</span>
+          </div>
+        </button>
+
+        <!-- Papel de la carta desplegable -->
+        <div class="letter-paper">
+          <div class="rounded-3xl bg-[#fff8f3] text-[#2a1628] p-7 shadow-2xl border border-gold/40">
+            <p class="font-serif italic text-lg text-[#7d2e56] mb-4" id="letterGreeting">Mi amor,</p>
+            <div id="letterBody" class="space-y-3.5 text-sm leading-relaxed text-[#3a2037] font-normal"></div>
+            <p class="font-serif italic text-base text-[#7d2e56] mt-6 text-right" id="letterSign">— Con todo mi amor</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. RAZONES POR LAS QUE TE AMO (Flip Card) -->
+    <section class="mb-14">
+      <div class="text-center mb-6">
+        <p class="text-[11px] uppercase tracking-[0.22em] text-gold mb-1">Pequeñas verdades</p>
+        <h2 class="font-serif text-3xl text-white">Razones por las que te amo</h2>
+        <p class="text-xs text-white/60 mt-2">Tocá la tarjeta para darla vuelta</p>
+      </div>
+
+      <div class="flip-scene mb-4">
+        <div id="reasonFlipCard" class="flip-card cursor-pointer" role="button" tabindex="0" aria-label="Voltear tarjeta">
+          <!-- Frente -->
+          <div class="flip-face glass-gold border border-gold/30">
+            <span class="text-xs uppercase tracking-[0.22em] text-gold mb-2" id="reasonCounter">Razón #1</span>
+            <p class="font-serif text-2xl text-white">¿Querés saber por qué?</p>
+            <span class="mt-3 text-[11px] text-blush/90">Tocá para descubrir ♥</span>
+          </div>
+          <!-- Dorso -->
+          <div class="flip-face flip-back glass border border-blush/40">
+            <p id="reasonText" class="font-serif italic text-xl text-white leading-relaxed"></p>
+            <span class="mt-3 text-[11px] text-gold/80">Tocá para volver</span>
+          </div>
+        </div>
+      </div>
+
+      <button
+        id="nextReasonBtn"
+        type="button"
+        class="w-full py-3.5 rounded-full bg-gradient-to-r from-blush/90 to-gold/90 text-wine-950 font-semibold text-sm shadow-lg active:scale-[0.98] transition"
+      >
+        Descubrir otra razón
+      </button>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center pt-4 border-t border-white/10">
+      <p class="font-serif italic text-lg text-white/85" id="footerLine">Hecho con amor para siempre</p>
+      <p class="text-[11px] text-white/40 mt-2">Escaneá este QR cada vez que quieras volver a este momento.</p>
+    </footer>
+  </div>
+
+  <!-- MODAL DISCRETO DE PERSONALIZACIÓN RÁPIDA -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-black/70 backdrop-blur-sm">
+    <div class="glass rounded-3xl p-6 w-full max-w-sm border border-gold/30">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="font-serif text-xl text-white">Personalización rápida</h3>
+        <button id="closeConfigBtn" type="button" class="text-white/60 hover:text-white text-xl leading-none">&times;</button>
+      </div>
+      <p class="text-xs text-white/65 mb-4 leading-relaxed">
+        Estos cambios se prueban al instante en esta vista. Para dejarlos fijos para siempre en tu QR, editá el bloque <code class="text-gold">CONFIG</code> al principio del código.
+      </p>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-white/60 mb-1">Título</label>
+          <input id="inpTitle" type="text" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-white/60 mb-1">Iniciales (ej: C &amp; M)</label>
+          <input id="inpCouple" type="text" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-wider text-white/60 mb-1">Fecha de inicio</label>
+          <input id="inpDate" type="date" class="w-full rounded-xl bg-white/10 border border-white/15 px-3 py-2 text-sm text-white focus:outline-none focus:border-gold" />
+        </div>
+        <button id="saveConfigBtn" type="button" class="w-full mt-2 py-2.5 rounded-full bg-gold text-wine-950 font-semibold text-sm hover:opacity-95 transition">
+          Aplicar vista previa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       CONFIGURACIÓN PRINCIPAL (Editá acá todo en minutos antes de subirlo)
+       ===================================================================== */
+    const CONFIG = {
+      titulo: "Nuestra Historia",
+      iniciales: "T & V",
+      subtitulo: "Un pequeño rincón guardado solo para nosotros, con los momentos que nos trajeron hasta acá.",
+      // Formato ISO: "YYYY-MM-DDTHH:MM:SS"
+      fechaInicio: "2023-10-14T20:00:00",
+      musicaTitulo: "Melodía suave",
+      pieDePagina: "Hecho con amor, siempre nuestro.",
+
+      // Línea de tiempo / Recuerdos (reemplazá `imagen` por tus rutas locales, ej: "assets/fotos/foto1.jpg")
+      recuerdos: [
+        {
+          fecha: "14 de Octubre, 2023",
+          titulo: "El día que todo empezó",
+          descripcion: "Una charla que se hizo eterna y la certeza de que algo muy lindo estaba por comenzar.",
+          imagen: "https://placehold.co/600x450/2e1430/f7a8c4?text=Nuestra+Primera+Foto",
+          rotacion: "-1.5deg"
+        },
+        {
+          fecha: "Enero, 2024",
+          titulo: "Nuestro primer viaje",
+          descripcion: "Risas en el camino, fotos movidas y el recuerdo favorito de ese verano juntos.",
+          imagen: "https://placehold.co/600x450/3d1c3a/e8c488?text=Primer+Viaje",
+          rotacion: "1.2deg"
+        },
+        {
+          fecha: "Hoy",
+          titulo: "Y lo que todavía nos falta",
+          descripcion: "Gracias por ser mi lugar seguro. Cada día con vos se convierte en mi favorito.",
+          imagen: "https://placehold.co/600x450/241028/f7a8c4?text=Momentos+Juntos",
+          rotacion: "-1deg"
+        }
+      ],
+
+      // Carta interactiva
+      carta: {
+        saludo: "Mi amor,",
+        parrafos: [
+          "Quise regalarte este pequeño rincón para que, sin importar el día o el lugar, puedas volver a leer lo mucho que significás para mí.",
+          "Gracias por cada risa compartida, por acompañarme en los días grises y por hacer que los días simples se sientan extraordinarios.",
+          "Ojalá este álbum se siga llenando de capítulos, viajes y sueños cumplidos juntos."
+        ],
+        firma: "— Con todo mi amor"
+      },
+
+      // Tarjetas de razones
+      razones: [
+        "Por la forma en que me hacés reír incluso en los días más largos.",
+        "Porque a tu lado todo se siente más tranquilo y en paz.",
+        "Por tu forma de cuidar cada pequeño detalle.",
+        "Porque con vos aprendí que el hogar no es un lugar, sos vos.",
+        "Por cómo me mirás cuando todavía no digo nada.",
+        "Porque cada plan se vuelve diez veces mejor si es con vos."
+      ]
+    };
+
+    /* =====================================================================
+       INICIALIZACIÓN DE CONTENIDO
+       ===================================================================== */
+    let currentStartDate = new Date(CONFIG.fechaInicio);
+
+    function applyTextConfig() {
+      document.title = CONFIG.titulo;
+      document.getElementById("heroTitle").textContent = CONFIG.titulo;
+      document.getElementById("heroSubtitle").textContent = CONFIG.subtitulo;
+      document.getElementById("navCouple").textContent = CONFIG.iniciales;
+      document.getElementById("musicTitle").textContent = CONFIG.musicaTitulo;
+      document.getElementById("footerLine").textContent = CONFIG.pieDePagina;
+      document.getElementById("heroSince").textContent = "Desde " + currentStartDate.getFullYear();
+
+      const opcionesFecha = { day: "numeric", month: "long", year: "numeric" };
+      document.getElementById("startDateLabel").textContent =
+        "Desde el " + currentStartDate.toLocaleDateString("es-AR", opcionesFecha);
+
+      // Carta
+      document.getElementById("letterGreeting").textContent = CONFIG.carta.saludo;
+      const bodyEl = document.getElementById("letterBody");
+      bodyEl.innerHTML = "";
+      CONFIG.carta.parrafos.forEach(p => {
+        const el = document.createElement("p");
+        el.textContent = p;
+        bodyEl.appendChild(el);
+      });
+      document.getElementById("letterSign").textContent = CONFIG.carta.firma;
+    }
+
+    function renderTimeline() {
+      const container = document.getElementById("timelineContainer");
+      container.innerHTML = "";
+
+      CONFIG.recuerdos.forEach((item, index) => {
+        const card = document.createElement("article");
+        card.className = "polaroid p-3.5 pb-5";
+        card.style.transform = `rotate(${item.rotacion || (index % 2 === 0 ? "-1deg" : "1deg")})`;
+
+        card.innerHTML = `
+          <div class="w-full aspect-[4/3] overflow-hidden rounded-lg bg-wine-900 mb-3.5">
+            <img
+              src="${item.imagen}"
+              alt="${item.titulo}"
+              class="w-full h-full object-cover"
+              loading="lazy"
+              onerror="this.src='https://placehold.co/600x450/2e1430/e8c488?text=Recuerdo'"
+            />
+          </div>
+          <div class="px-1">
+            <p class="text-[11px] uppercase tracking-[0.16em] text-[#8a4569] font-semibold mb-1">${item.fecha}</p>
+            <h3 class="font-serif text-xl font-semibold text-[#231024] mb-1.5">${item.titulo}</h3>
+            <p class="text-xs leading-relaxed text-[#4f344d]">${item.descripcion}</p>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    /* =====================================================================
+       CONTADOR DE TIEMPO EN TIEMPO REAL
+       ===================================================================== */
+    function updateCounter() {
+      const now = new Date();
+      let start = currentStartDate;
+      if (isNaN(start.getTime()) || now < start) return;
+
+      let years = now.getFullYear() - start.getFullYear();
+      let months = now.getMonth() - start.getMonth();
+      let days = now.getDate() - start.getDate();
+
+      if (days < 0) {
+        months -= 1;
+        const prevMonthDays = new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+        days += prevMonthDays;
+      }
+      if (months < 0) {
+        years -= 1;
+        months += 12;
+      }
+
+      const diffMs = now - start;
+      const hours = Math.floor((diffMs / (1000 * 60 * 60)) % 24);
+      const minutes = Math.floor((diffMs / (1000 * 60)) % 60);
+      const seconds = Math.floor((diffMs / 1000) % 60);
+
+      document.getElementById("cYears").textContent = years;
+      document.getElementById("cMonths").textContent = months;
+      document.getElementById("cDays").textContent = days;
+      document.getElementById("cHours").textContent = String(hours).padStart(2, "0");
+      document.getElementById("cMinutes").textContent = String(minutes).padStart(2, "0");
+      document.getElementById("cSeconds").textContent = String(seconds).padStart(2, "0");
+    }
+
+    /* =====================================================================
+       CARTA INTERACTIVA (Sobre)
+       ===================================================================== */
+    const envelopeBox = document.getElementById("envelopeBox");
+    const toggleLetterBtn = document.getElementById("toggleLetterBtn");
+    const envelopeLabel = document.getElementById("envelopeLabel");
+    const envelopeChevron = document.getElementById("envelopeChevron");
+
+    toggleLetterBtn.addEventListener("click", () => {
+      const isOpen = envelopeBox.classList.toggle("envelope-open");
+      envelopeLabel.textContent = isOpen ? "Tocar para guardar" : "Tocar para abrir";
+      envelopeChevron.style.transform = isOpen ? "rotate(180deg)" : "rotate(0deg)";
+    });
+
+    /* =====================================================================
+       RAZONES POR LAS QUE TE AMO (Flip Card)
+       ===================================================================== */
+    let reasonIndex = 0;
+    const flipCard = document.getElementById("reasonFlipCard");
+    const reasonCounter = document.getElementById("reasonCounter");
+    const reasonText = document.getElementById("reasonText");
+    const nextReasonBtn = document.getElementById("nextReasonBtn");
+
+    function showReason(idx, autoFlip = false) {
+      reasonCounter.textContent = `Razón #${idx + 1}`;
+      reasonText.textContent = `"${CONFIG.razones[idx]}"`;
+      if (autoFlip) {
+        flipCard.classList.add("is-flipped");
+      }
+    }
+
+    flipCard.addEventListener("click", () => {
+      flipCard.classList.toggle("is-flipped");
+    });
+
+    nextReasonBtn.addEventListener("click", () => {
+      reasonIndex = (reasonIndex + 1) % CONFIG.razones.length;
+      flipCard.classList.remove("is-flipped");
+      setTimeout(() => showReason(reasonIndex, true), 260);
+    });
+
+    /* =====================================================================
+       MÚSICA AMBIENTAL SUAVE CON TONE.JS (sin archivos externos)
+       ===================================================================== */
+    let isPlaying = false;
+    let musicLoop = null;
+    let synth = null;
+
+    const musicBtn = document.getElementById("musicBtn");
+    const playSvg = document.getElementById("playSvg");
+    const pauseSvg = document.getElementById("pauseSvg");
+    const musicStatus = document.getElementById("musicStatus");
+    const eq = document.getElementById("eq");
+
+    musicBtn.addEventListener("click", async () => {
+      try {
+        if (!synth) {
+          await Tone.start();
+          const reverb = new Tone.Reverb({ decay: 4.5, wet: 0.55 }).toDestination();
+          synth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: "sine" },
+            envelope: { attack: 0.8, decay: 0.5, sustain: 0.4, release: 2.5 }
+          }).connect(reverb);
+          synth.volume.value = -14;
+
+          const chords = [
+            ["C4", "E4", "G4", "B4"],
+            ["A3", "C4", "E4", "G4"],
+            ["F3", "A3", "C4", "E4"],
+            ["G3", "B3", "D4", "G4"]
+          ];
+          let step = 0;
+          musicLoop = new Tone.Loop(time => {
+            synth.triggerAttackRelease(chords[step % chords.length], "2n", time);
+            step++;
+          }, "1n");
+          Tone.Transport.bpm.value = 54;
+        }
+
+        if (!isPlaying) {
+          await Tone.start();
+          musicLoop.start(0);
+          Tone.Transport.start();
+          isPlaying = true;
+          playSvg.classList.add("hidden");
+          pauseSvg.classList.remove("hidden");
+          musicStatus.textContent = "Reproduciendo...";
+          eq.classList.add("playing");
+          eq.classList.remove("opacity-60");
+        } else {
+          Tone.Transport.pause();
+          isPlaying = false;
+          playSvg.classList.remove("hidden");
+          pauseSvg.classList.add("hidden");
+          musicStatus.textContent = "En pausa";
+          eq.classList.remove("playing");
+          eq.classList.add("opacity-60");
+        }
+      } catch (err) {
+        musicStatus.textContent = "Audio no disponible";
+      }
+    });
+
+    /* =====================================================================
+       PARTÍCULAS Y CORAZONES FLOTANTES
+       ===================================================================== */
+    function initParticles() {
+      const layer = document.getElementById("floatingLayer");
+      const symbols = ["♥", "✦", "·", "♥", "·"];
+      const count = 16;
+
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("span");
+        el.className = "particle";
+        el.textContent = symbols[i % symbols.length];
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.fontSize = `${10 + Math.random() * 12}px`;
+        el.style.color = i % 2 === 0 ? "#f7a8c4" : "#e8c488";
+        el.style.animationDuration = `${12 + Math.random() * 14}s`;
+        el.style.animationDelay = `${Math.random() * 10}s`;
+        layer.appendChild(el);
+      }
+    }
+
+    /* =====================================================================
+       MODAL DE PERSONALIZACIÓN RÁPIDA
+       ===================================================================== */
+    const configModal = document.getElementById("configModal");
+    const openConfigBtn = document.getElementById("openConfigBtn");
+    const closeConfigBtn = document.getElementById("closeConfigBtn");
+    const saveConfigBtn = document.getElementById("saveConfigBtn");
+
+    openConfigBtn.addEventListener("click", () => {
+      document.getElementById("inpTitle").value = CONFIG.titulo;
+      document.getElementById("inpCouple").value = CONFIG.iniciales;
+      document.getElementById("inpDate").value = currentStartDate.toISOString().split("T")[0];
+      configModal.classList.remove("hidden");
+      configModal.classList.add("flex");
+    });
+
+    closeConfigBtn.addEventListener("click", () => {
+      configModal.classList.add("hidden");
+      configModal.classList.remove("flex");
+    });
+
+    saveConfigBtn.addEventListener("click", () => {
+      const newTitle = document.getElementById("inpTitle").value.trim();
+      const newCouple = document.getElementById("inpCouple").value.trim();
+      const newDate = document.getElementById("inpDate").value;
+
+      if (newTitle) CONFIG.titulo = newTitle;
+      if (newCouple) CONFIG.iniciales = newCouple;
+      if (newDate) currentStartDate = new Date(newDate + "T00:00:00");
+
+      applyTextConfig();
+      updateCounter();
+      configModal.classList.add("hidden");
+      configModal.classList.remove("flex");
+    });
+
+    /* Arrancar todo */
+    applyTextConfig();
+    renderTimeline();
+    showReason(0, false);
+    updateCounter();
+    setInterval(updateCounter, 1000);
+    initParticles();
+  </script>
+</body>
+</html>
